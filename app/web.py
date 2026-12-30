@@ -513,7 +513,12 @@ async def settings_page(request: Request):
             "SUDOKU_ENABLED":    eff("SUDOKU_ENABLED", "false"),
             "SUDOKU_DIFFICULTY": eff("SUDOKU_DIFFICULTY", "medium"),
         },
+        "HomeAssistant": {
+            "HA_ENABLED": eff("HA_ENABLED", "false"),
+            "HA_URL":     eff("HA_URL", ""),
+        },
     }
+    from app.sources import home_assistant as ha
 
     readonly_config = {
         group: {var: os.environ.get(var, "") for var in vars_}
@@ -531,6 +536,10 @@ async def settings_page(request: Request):
             "remarkable_authenticated": _rmapi_dir_has_files(),
             "remarkable_auth": request.query_params.get("remarkable_auth"),
             "remarkable_auth_msg": request.query_params.get("msg", ""),
+            "ha_token_set": bool(os.environ.get("HA_TOKEN")),
+            "ha_layout": ha.read_config_text(),
+            "ha_status": request.query_params.get("ha"),
+            "ha_msg": request.query_params.get("ha_msg", ""),
         },
     )
 
@@ -588,6 +597,11 @@ async def save_settings(request: Request):
         if key in form:
             updates[key] = str(form[key]).strip()
 
+    # Home Assistant (the token is a secret and stays in .env)
+    for key in ("HA_ENABLED", "HA_URL"):
+        if key in form:
+            updates[key] = str(form[key]).strip()
+
     # Schedule — live-reschedule the running APScheduler job
     new_schedule_time = None
     if "SCHEDULE_TIME" in form:
@@ -618,6 +632,48 @@ async def save_settings(request: Request):
             logger.warning("Could not live-reschedule daily_newspaper: %s", exc)
 
     return RedirectResponse("/settings?saved", status_code=303)
+
+
+@app.post("/settings/home-assistant/layout")
+async def save_ha_layout(request: Request):
+    """Save config/home_assistant.yml: what the House page shows."""
+    from urllib.parse import quote_plus
+    from app.sources import home_assistant as ha
+    form = await request.form()
+    try:
+        ha.save_config_text(str(form.get("layout", "")))
+    except ValueError as exc:
+        return RedirectResponse(f"/settings?ha=error&ha_msg={quote_plus(str(exc)[:200])}#home-assistant",
+                                status_code=303)
+    return RedirectResponse("/settings?ha=saved#home-assistant", status_code=303)
+
+
+@app.post("/settings/home-assistant/test")
+async def test_ha(request: Request):
+    """Build the House page now and report what it found, without making a paper."""
+    from urllib.parse import quote_plus
+    from app.sources import home_assistant as ha
+    from app import config_loader
+    if config_loader.get("HA_ENABLED", "false").lower() != "true":
+        msg = "Turn the House page on and save first."
+        return RedirectResponse(f"/settings?ha=error&ha_msg={quote_plus(msg)}#home-assistant", status_code=303)
+    blocks = ha.fetch()
+    block = blocks[0] if blocks else None
+    if not block or block["type"] == "source_error":
+        msg = block["body"] if block else "Nothing came back."
+        return RedirectResponse(f"/settings?ha=error&ha_msg={quote_plus(msg)}#home-assistant", status_code=303)
+    m = block["meta"]
+    found = []
+    if m.get("bins"):
+        found.append("bins: " + ("error" if m["bins"].get("error") else "ok"))
+    if isinstance(m.get("departures"), list):
+        found.append(f"{len(m['departures'])} departure line(s)")
+    if m.get("rooms") and m["rooms"].get("rooms") is not None:
+        found.append(f"{len(m['rooms']['rooms'])} room(s)")
+    if m.get("attention") and m["attention"].get("items") is not None:
+        found.append(f"{len(m['attention']['items']) + m['attention']['more']} attention item(s)")
+    msg = "Connected. " + (", ".join(found) if found else "No parts configured yet.")
+    return RedirectResponse(f"/settings?ha=ok&ha_msg={quote_plus(msg)}#home-assistant", status_code=303)
 
 
 # ── Editions ──────────────────────────────────────────────────────────────────

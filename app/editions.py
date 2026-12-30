@@ -27,6 +27,7 @@ EDITIONS_PATH = Path("/app/config/editions.yml")
 # Order here controls display order in the UI.
 ALL_SOURCES: list[tuple[str, str]] = [
     ("weather",       "Weather"),
+    ("house",         "House (Home Assistant)"),
     ("tasks",         "Tasks (TickTick)"),
     ("email_inbox",   "Email Inbox"),
     ("news",          "RSS News"),

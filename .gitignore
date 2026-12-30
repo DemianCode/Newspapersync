@@ -1,6 +1,7 @@
 output/
 rmapi/
 config/.ticktick_token
+config/home_assistant.yml
 __pycache__/
 *.pyc
 *.pdf

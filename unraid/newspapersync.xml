@@ -399,6 +399,40 @@
     Required="false"
     Mask="false">10</Config>
 
+  <!-- ── Home Assistant ─────────────────────────────────────────────────── -->
+  <Config
+    Name="Home Assistant Enabled"
+    Target="HA_ENABLED"
+    Default="false"
+    Mode=""
+    Description="Add a House page from Home Assistant. Choose what it shows in the web UI under Settings."
+    Type="Variable"
+    Display="advanced"
+    Required="false"
+    Mask="false">false</Config>
+
+  <Config
+    Name="Home Assistant URL"
+    Target="HA_URL"
+    Default=""
+    Mode=""
+    Description="e.g. http://homeassistant.local:8123"
+    Type="Variable"
+    Display="advanced"
+    Required="false"
+    Mask="false"></Config>
+
+  <Config
+    Name="Home Assistant Token"
+    Target="HA_TOKEN"
+    Default=""
+    Mode=""
+    Description="Long-lived access token (profile, Security). Read-only use, so a non-admin user is fine."
+    Type="Variable"
+    Display="advanced"
+    Required="false"
+    Mask="true"></Config>
+
   <!-- ── TickTick ──────────────────────────────────────────────────────────── -->
   <Config
     Name="TickTick Enabled"

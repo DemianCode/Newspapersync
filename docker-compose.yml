@@ -59,6 +59,11 @@ services:
       TICKTICK_ENABLED: "false"
       TICKTICK_SHOW_OVERDUE: "true"
 
+      # ── Home Assistant (the House page) ────────────────────────────────────
+      # Token goes in .env as HA_TOKEN. Page layout: web UI → Settings.
+      HA_ENABLED: "false"
+      HA_URL: "http://homeassistant.local:8123"
+
       # ── RSS / News ─────────────────────────────────────────────────────────
       RSS_ENABLED: "true"
       RSS_MAX_ARTICLES_PER_FEED: "5"
