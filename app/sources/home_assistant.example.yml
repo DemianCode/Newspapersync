@@ -1,0 +1,64 @@
+# ─────────────────────────────────────────────────────────────────────────────
+# NewspaSync: the House page (Home Assistant)
+#
+# Every part below is optional. Delete a part and it isn't printed.
+# Entity IDs are in Home Assistant under Settings → Devices & services → Entities.
+# The entity IDs here are examples: replace them with your own.
+# ─────────────────────────────────────────────────────────────────────────────
+
+title: "The House"
+
+# ── Bins ─────────────────────────────────────────────────────────────────────
+# A sensor whose attributes are dates (e.g. "2026-01-07: Recycling"), such as
+# Waste Collection Schedule, or a sensor whose state is the next date.
+bins:
+  entity: sensor.bin_days
+  show: 2                      # how many upcoming collections to list
+
+# ── Departures ───────────────────────────────────────────────────────────────
+# One entry per line or stop. Each departure is its own sensor; give the list,
+# or a prefix and count for sensors ending in _0, _1, _2 …
+# The time is read from estimated_departure_utc (live) then
+# scheduled_departure_utc, as the PTV integration provides. For another
+# integration set live_attribute / scheduled_attribute, or use sensors whose
+# state is a timestamp.
+# Times are as of when the paper is printed, so schedule the edition close to
+# when you leave if you want them to be useful.
+departures:
+  - name: "Tram 1 to City"
+    from: "Main St"
+    prefix: sensor.tram_1_to_city_from_main_st_
+    count: 5
+    show: 3
+  # - name: "Train to City"
+  #   entities: [sensor.train_next_0, sensor.train_next_1]
+
+# ── Temperatures ─────────────────────────────────────────────────────────────
+# Each room's temperature now, plus the low and high over the overnight window
+# (from Home Assistant's history, so the recorder must keep these sensors).
+temperatures:
+  overnight: "22:00-06:00"
+  rooms:
+    - name: Living room
+      entity: sensor.living_room_temperature
+    - name: Bedroom
+      entity: sensor.bedroom_temperature
+
+# ── Needs attention ──────────────────────────────────────────────────────────
+# Lists anything offline, batteries running low and pending updates.
+# Set to false to leave the whole part out.
+attention:
+  offline: true                # entities whose state is "unavailable"
+  battery_below: 20            # % (false to skip batteries)
+  updates: true                # update.* entities with an update available
+  max_items: 12
+  ignore:                      # entity IDs to skip; * matches anything
+    - sensor.*_signal_strength
+    # - switch.washing_machine_*
+  watch:                       # your own rules: printed when the state matches
+    # - entity: binary_sensor.back_door
+    #   when: "on"
+    #   label: "Back door left open"
+    # - entity: sensor.freezer_temperature
+    #   when: ">-12"
+    #   label: "Freezer is warm"

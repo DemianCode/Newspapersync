@@ -216,6 +216,37 @@ def sample_context(theme: str = "traditional", paper: str = "A5",
                      "did_you_know": "The word was coined in 2012 for an online dictionary of invented words, and escaped into everyday use."},
         },
         "job_blocks": jobs,
+        "house": {
+            "type": "house", "source": "Home Assistant", "title": "The House", "body": "", "published": None,
+            "meta": {
+                "printed": "05:30",
+                "bins": {"soon": True, "next": [
+                    {"when": "Tomorrow", "date": "Thu 24 Sep", "what": "Recycling", "days": 1},
+                    {"when": "1 Oct", "date": "Thu 1 Oct", "what": "Rubbish, Green waste", "days": 8},
+                ]},
+                "departures": [
+                    {"name": "Tram 1 to City", "from": "Main St", "times": [
+                        {"time": "5:36am", "mins": 6, "live": True, "late": 2},
+                        {"time": "5:51am", "mins": 21, "live": True, "late": 0},
+                        {"time": "6:06am", "mins": 36, "live": False, "late": 0}]},
+                    {"name": "Train to City", "from": "Park Station", "times": [
+                        {"time": "5:42am", "mins": 12, "live": False, "late": 0},
+                        {"time": "6:02am", "mins": 32, "live": False, "late": 0}]},
+                ],
+                "rooms": {"window": "22:00–06:00", "unit": "°C", "error": None, "rooms": [
+                    {"name": "Living room", "now": 18.4, "low": 17.9, "high": 21.2},
+                    {"name": "Bedroom", "now": 17.1, "low": 16.8, "high": 19.5},
+                    {"name": "Nursery", "now": 19.0, "low": 18.6, "high": 19.8},
+                    {"name": "Study", "now": 16.2, "low": 15.9, "high": 18.0},
+                ]},
+                "attention": {"more": 0, "offline_total": 2,
+                              "items": [{"kind": "watch", "label": "Back door left open", "detail": "on"},
+                                        {"kind": "offline", "label": "Washing machine", "detail": "offline"},
+                                        {"kind": "offline", "label": "Garden sensor", "detail": "offline"},
+                                        {"kind": "battery", "label": "Hallway motion battery", "detail": "12% battery"}],
+                              "updates": ["Home Assistant Core", "Zigbee coordinator"]},
+            },
+        },
         "edition_name": "Morning",
         "all_blocks": [],
         "config": {"newspaper_name": "The Daily Digest", "theme": theme,

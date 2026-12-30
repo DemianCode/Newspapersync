@@ -676,6 +676,43 @@
     margin-top: var(--sp-1);
   }
 
+
+  /* ── House (Home Assistant) ─────────────────────────────────────────────── */
+  .house { break-before: page; }
+  .house .section-header { margin-top: 0; }
+  .house.house-error { break-before: auto; }
+  .house.house-error .section-header { margin-top: var(--sp-6); }
+  .house-grid { display: table; width: 100%; table-layout: fixed; }
+  .house-col { display: table-cell; vertical-align: top; }
+  .house-col + .house-col { padding-left: var(--sp-5); border-left: 0.75pt solid var(--hairline); }
+  .house-col:first-child { padding-right: var(--sp-5); }
+  .house-block { break-inside: avoid; margin-bottom: var(--sp-5); }
+  .house-block .label { display: block; margin-bottom: var(--sp-2); color: var(--ink); }
+  .bin-lead { font-family: var(--font-body); font-size: var(--fs-lead); font-weight: 700; line-height: 1.25; color: var(--ink); }
+  .bin-lead .when { font-weight: 400; color: var(--ink-soft); }
+  .bin-next { margin-top: var(--sp-1); font-size: var(--fs-sm); color: var(--ink-soft); }
+  .house-table { width: 100%; border-collapse: collapse; font-size: var(--fs-sm); }
+  .house-table th, .house-table td { padding: 1.5pt 0; border-top: 0.5pt dotted var(--hairline); vertical-align: baseline; }
+  .house-table tr:first-child th, .house-table tr:first-child td { border-top: none; }
+  .house-table th { text-align: left; font-weight: 400; color: var(--ink); }
+  .house-table td { text-align: right; white-space: nowrap; color: var(--ink-soft); padding-left: var(--sp-2); }
+  .house-table td.big { color: var(--ink); font-weight: 700; }
+  .house-table thead th { font-family: var(--font-ui); font-size: var(--fs-2xs); letter-spacing: 0.06em; text-transform: uppercase; color: var(--ink-mute); text-align: right; border-top: none; }
+  .house-table thead th:first-child { text-align: left; }
+  .dep { margin-bottom: var(--sp-3); break-inside: avoid; }
+  .dep-name { font-weight: 700; color: var(--ink); font-size: var(--fs-body); }
+  .dep-from { font-size: var(--fs-2xs); color: var(--ink-mute); }
+  .dep-times { margin-top: 1pt; font-size: var(--fs-sm); color: var(--ink); }
+  .dep-times .mins { color: var(--ink-mute); }
+  .house-note { font-size: var(--fs-2xs); color: var(--ink-mute); margin-top: var(--sp-1); }
+  .attn-list { list-style: none; font-size: var(--fs-sm); }
+  .attn-list li { padding: 1.5pt 0; border-top: 0.5pt dotted var(--hairline); display: table; width: 100%; }
+  .attn-list li:first-child { border-top: none; }
+  .attn-list .a-what, .attn-list .a-detail { display: table-cell; }
+  .attn-list .a-what { color: var(--ink); }
+  .attn-list .a-detail { text-align: right; white-space: nowrap; color: var(--ink-mute); }
+  .attn-ok { font-size: var(--fs-sm); color: var(--ink-soft); }
+
   /* ── Sudoku ─────────────────────────────────────────────────────────────── */
   .sudoku-layout { display: table; width: 100%; break-inside: avoid; margin-top: var(--sp-3); }
   .sudoku-main, .sudoku-side { display: table-cell; vertical-align: top; }
@@ -789,6 +826,14 @@
 </svg>
 {%- endmacro -%}
 
+{#- A source that failed: says what went wrong instead of leaving a gap. #}
+{%- macro notice(block) -%}
+<div class="source-notice">
+  <div class="source-notice-label label">{{ block.title }}</div>
+  <div class="source-notice-body">{{ block.body }}</div>
+</div>
+{%- endmacro -%}
+
 {#- Section header: heavy rule, name on the left, a quiet note on the right. #}
 {%- macro section_header(anchor, name, note='') -%}
 <div id="{{ anchor }}" class="section-header" data-section="{{ name }}">
@@ -813,6 +858,16 @@
 {%- set unread = (emails[0].meta.unread_total if emails and emails[0].meta.unread_total else (emails or []) | length) %}
 {%- set story_count = (feeds or {}).values() | map('length') | sum %}
 {%- set has_extras = wikipedia or wikiquote or word_of_the_day %}
+{#- One line for the index: the most useful thing the House page says. #}
+{%- set house_summary = namespace(v='Bins, trams and rooms') %}
+{%- if house and house.type == 'house' %}
+  {%- set hm = house.meta %}
+  {%- set bits = [] %}
+  {%- if hm.bins and hm.bins.next %}{% set _ = bits.append('Bins ' ~ (hm.bins.next[0].when | lower)) %}{% endif %}
+  {%- if hm.attention and hm.attention['items'] %}{% set _ = bits.append(plural(hm.attention['items'] | length + hm.attention.more, 'thing') ~ ' to check') %}{% endif %}
+  {%- if bits %}{% set house_summary.v = bits | join(' · ') %}{% endif %}
+{%- endif %}
+{%- set house_summary = house_summary.v %}
 
 <!-- ═══════════════════════════ FRONT PAGE ═══════════════════════════ -->
 <div class="masthead">
@@ -869,6 +924,10 @@
   <div class="toc-panel">
     <div class="toc-kicker label" style="color: var(--ink)">Inside Today</div>
     <table class="toc-table">
+
+      {% if house %}
+      <tbody>{{ toc_row('House', 'Unavailable' if house.type == 'source_error' else house_summary, 'section-house', 'Home Assistant') }}</tbody>
+      {% endif %}
 
       {% if tasks %}
       <tbody>{{ toc_row('Tasks', plural(tasks | length, 'task') ~ (' · ' ~ overdue_count ~ ' overdue' if overdue_count else ''), 'section-tasks') }}</tbody>
@@ -1000,6 +1059,111 @@
 
 <!-- ═══════════════════════════ CONTENT ═══════════════════════════ -->
 
+{% if house %}
+<div class="house{{ ' house-error' if house.type == 'source_error' }}">
+{% if house.type == 'source_error' %}
+{{ section_header('section-house', 'The House', 'Home Assistant') }}
+{{ notice(house) }}
+{% else %}
+{% set hm = house.meta %}
+{{ section_header('section-house', house.title, 'As of ' ~ hm.printed) }}
+<div class="house-grid">
+  <div class="house-col">
+
+    {% if hm.bins %}
+    <div class="house-block">
+      <span class="label">Bins</span>
+      {% if hm.bins.error %}
+      <div class="house-note">Couldn't read the bin sensor: {{ hm.bins.error }}</div>
+      {% elif hm.bins.next %}
+      {% set b = hm.bins.next[0] %}
+      <div class="bin-lead"><span class="when">{{ b.when }}:</span> {{ b.what }}{% if hm.bins.soon %} <span class="tag">{{ 'Out tonight' if b.days == 1 else 'Today' }}</span>{% endif %}</div>
+      {% for b in hm.bins.next[1:] %}
+      <div class="bin-next">Then {{ b.when }}{% if b.days < 7 %} ({{ b.date }}){% endif %}: {{ b.what }}</div>
+      {% endfor %}
+      {% else %}
+      <div class="bin-lead">{{ hm.bins.text }}</div>
+      {% endif %}
+    </div>
+    {% endif %}
+
+    {% if hm.departures %}
+    <div class="house-block">
+      <span class="label">Next departures</span>
+      {% if hm.departures.error %}
+      <div class="house-note">Couldn't read departures: {{ hm.departures.error }}</div>
+      {% else %}
+      {% for d in hm.departures %}
+      <div class="dep">
+        <div class="dep-name">{{ d.name }}</div>
+        {% if d['from'] %}<div class="dep-from">from {{ d['from'] }}</div>{% endif %}
+        <div class="dep-times">
+          {% if d.error %}<span class="mins">{{ d.error }}</span>
+          {% elif d.times %}{% for t in d.times %}{{ t.time }}{% if t.late > 0 %} <span class="mins">({{ t.late }} late)</span>{% endif %}{{ ' · ' if not loop.last }}{% endfor %}
+          {% else %}<span class="mins">None listed</span>{% endif %}
+        </div>
+      </div>
+      {% endfor %}
+      <div class="house-note">Times as of {{ hm.printed }}, when this paper was printed.</div>
+      {% endif %}
+    </div>
+    {% endif %}
+
+  </div>
+  <div class="house-col">
+
+    {% if hm.rooms %}
+    <div class="house-block">
+      <span class="label">Rooms</span>
+      {% if hm.rooms.rooms is not defined %}
+      <div class="house-note">Couldn't read temperatures: {{ hm.rooms.error }}</div>
+      {% else %}
+      {% set u = hm.rooms.unit %}
+      <table class="house-table">
+        <thead><tr><th></th><th>Now</th><th>Overnight</th></tr></thead>
+        {% for r in hm.rooms.rooms %}
+        <tr>
+          <th>{{ r.name }}</th>
+          {% if r.error %}
+          <td colspan="2">{{ r.error }}</td>
+          {% else %}
+          <td class="big">{% if r.now is number %}{{ r.now }}{{ u }}{% else %}–{% endif %}</td>
+          <td>{% if r.low is number %}{{ r.low }}–{{ r.high }}{{ u }}{% else %}–{% endif %}</td>
+          {% endif %}
+        </tr>
+        {% endfor %}
+      </table>
+      <div class="house-note">Overnight is {{ hm.rooms.window }}.{% if hm.rooms.error %} History unavailable: {{ hm.rooms.error }}{% endif %}</div>
+      {% endif %}
+    </div>
+    {% endif %}
+
+    {% if hm.attention %}
+    {% set a = hm.attention %}
+    <div class="house-block">
+      <span class="label">Needs attention</span>
+      {% if a.error %}
+      <div class="house-note">Couldn't check: {{ a.error }}</div>
+      {% elif a['items'] %}
+      <ul class="attn-list">
+        {% for i in a['items'] %}
+        <li><span class="a-what">{{ i.label }}</span><span class="a-detail">{{ i.detail }}</span></li>
+        {% endfor %}
+      </ul>
+      {% if a.more %}<div class="house-note">And {{ a.more }} more.</div>{% endif %}
+      {% else %}
+      <div class="attn-ok">Nothing offline or low. All quiet.</div>
+      {% endif %}
+      {% if a.updates %}<div class="house-note">{{ plural(a.updates | length, 'update') }} waiting: {{ a.updates[:4] | join(', ') }}{{ '…' if a.updates | length > 4 }}</div>{% endif %}
+    </div>
+    {% endif %}
+
+  </div>
+</div>
+{% endif %}
+</div>
+{% endif %}
+
 {% if tasks %}
 {{ section_header('section-tasks', "Today's Tasks", (overdue_count ~ ' overdue · ' if overdue_count else '') ~ plural(tasks | length, 'task')) }}
 <ul class="task-list">
@@ -1123,13 +1287,6 @@
 {% endif %}
 
 {#- Wikipedia, the quote and the word share one "Extras" section. #}
-{%- macro notice(block) -%}
-<div class="source-notice">
-  <div class="source-notice-label label">{{ block.title }}</div>
-  <div class="source-notice-body">{{ block.body }}</div>
-</div>
-{%- endmacro -%}
-
 {% if has_extras %}
 {{ section_header('section-extras', 'Extras', 'Wikipedia · Wikiquote · Merriam-Webster') }}
 

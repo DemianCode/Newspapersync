@@ -14,6 +14,7 @@ Runs as a single Docker container with a web UI for managing everything.
 - **Wikiquote** — Quote of the Day from Wikiquote
 - **Word of the Day** — daily word and definition from Merriam-Webster
 - **TickTick** — tasks due today and overdue
+- **Home Assistant** — a House page with bin day, next departures, room temperatures overnight, and anything offline, low on battery or due an update
 - **Email** — unread email summary via IMAP
 - **Sudoku** — daily puzzle at easy / medium / hard difficulty
 - **AI summaries** — optional per-article summaries via any OpenAI-compatible API (or local Ollama)

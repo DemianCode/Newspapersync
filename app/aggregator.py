@@ -68,7 +68,7 @@ def collect(edition: dict | None = None) -> dict:
     """
     from app.sources import (
         weather, rss, email_source, ticktick, learning, shell, sudoku,
-        wikipedia, wikiquote_daily, word_of_the_day, jobs,
+        wikipedia, wikiquote_daily, word_of_the_day, jobs, home_assistant,
     )
 
     edition_sources = edition.get("sources") if edition else None
@@ -87,6 +87,7 @@ def collect(edition: dict | None = None) -> dict:
     # (source_key, module) pairs in render order
     source_map = [
         ("weather",         weather),
+        ("house",           home_assistant),
         ("tasks",           ticktick),
         ("email_inbox",     email_source),
         ("news",            rss),
@@ -147,6 +148,7 @@ def collect(edition: dict | None = None) -> dict:
         "wikiquote": _pick_block(blocks, "wikiquote", "wikiquote_daily"),
         "word_of_the_day": _pick_block(blocks, "word_of_the_day", "word_of_the_day"),
         "job_blocks": [b for b in blocks if b["type"] == "job"],
+        "house": _pick_block(blocks, "house", "home_assistant"),
         "edition_name": edition.get("name") if edition else None,
         "all_blocks": blocks,
         "config": config,

@@ -367,6 +367,58 @@
 </form>
 
 <!-- ══════════════════════════════════════════════════════════════════════════
+     EDITABLE: Home Assistant (the House page)
+     ══════════════════════════════════════════════════════════════════════ -->
+<div class="card" id="home-assistant" style="margin-bottom:20px;">
+  <div class="card-title" style="display:flex;justify-content:space-between;align-items:center;">
+    <span>Home Assistant — The House page</span>
+    {% if ha_token_set %}<span class="badge badge-success">Token set</span>{% else %}<span class="badge badge-idle">No token</span>{% endif %}
+  </div>
+
+  {% if ha_status == 'saved' %}
+  <div class="flash flash-success" style="margin-bottom:14px;">Page layout saved.</div>
+  {% elif ha_status == 'ok' %}
+  <div class="flash flash-success" style="margin-bottom:14px;">{{ ha_msg }}</div>
+  {% elif ha_status == 'error' %}
+  <div class="flash" style="background:#f8d7da;color:#721c24;border:1px solid #f5c6cb;margin-bottom:14px;">{{ ha_msg }}</div>
+  {% endif %}
+
+  <form method="post" action="/settings/update">
+    <div style="margin-bottom:14px;">
+      <label style="display:flex;align-items:center;gap:8px;font-family:-apple-system,sans-serif;font-size:0.875rem;cursor:pointer;">
+        <input type="hidden" name="HA_ENABLED" value="false">
+        <input type="checkbox" name="HA_ENABLED" value="true"
+          {% if editable.HomeAssistant.HA_ENABLED == 'true' %}checked{% endif %}
+          style="width:16px;height:16px;">
+        Enabled
+      </label>
+    </div>
+    <div style="margin-bottom:14px;">
+      <label class="field-label" for="HA_URL">Home Assistant URL</label>
+      <input type="text" id="HA_URL" name="HA_URL" value="{{ editable.HomeAssistant.HA_URL }}"
+        placeholder="http://homeassistant.local:8123" style="width:320px;">
+    </div>
+    <p style="font-family:-apple-system,sans-serif;font-size:0.78rem;color:#888;margin-bottom:14px;">
+      Adds a page with bin day, next departures, room temperatures overnight and anything offline or low on battery.
+      It only reads from Home Assistant. Create a long-lived access token (your profile → Security, ideally on a non-admin user)
+      and set it as <code>HA_TOKEN</code> in <code>.env</code> or the Unraid template; it is never stored in settings.
+      To add the page to an edition, tick “House” on the Editions page.
+    </p>
+    <button type="submit" class="btn btn-primary">Save Home Assistant</button>
+  </form>
+
+  <form method="post" action="/settings/home-assistant/layout" style="margin-top:20px;">
+    <label class="field-label" for="ha-layout">What the page shows (YAML)</label>
+    <textarea id="ha-layout" name="layout" rows="22" spellcheck="false"
+      style="width:100%;font-family:ui-monospace,Menlo,monospace;font-size:0.8rem;">{{ ha_layout }}</textarea>
+    <div style="display:flex;gap:10px;margin-top:10px;">
+      <button type="submit" class="btn btn-primary">Save layout</button>
+      <button type="submit" class="btn" formaction="/settings/home-assistant/test">Test saved layout</button>
+    </div>
+  </form>
+</div>
+
+<!-- ══════════════════════════════════════════════════════════════════════════
      EDITABLE: Wikipedia
      ══════════════════════════════════════════════════════════════════════ -->
 <form method="post" action="/settings/update">
